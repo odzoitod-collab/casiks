@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1a0b2e">
+    <title>SpinX Casino</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script>
+      // Fix viewport height on mobile when keyboard appears
+      function setVH() {
+        let vh = window.innerHeight * 0.01;
+        document.documentElement.style.setProperty('--vh', `${vh}px`);
+      }
+      
+      setVH();
+      window.addEventListener('resize', setVH);
+      window.addEventListener('orientationchange', setVH);
+      
+      // Prevent zoom on double tap
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', function (event) {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 300) {
+          event.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, false);
+      
+      // Telegram WebApp expand
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.expand();
+        window.Telegram.WebApp.enableClosingConfirmation();
+      }
+      
+      // Handle input focus on mobile - scroll into view
+      document.addEventListener('DOMContentLoaded', function() {
+        const inputs = document.querySelectorAll('input, textarea');
+        inputs.forEach(input => {
+          input.addEventListener('focus', function() {
+            setTimeout(() => {
+              this.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 300);
+          });
+        });
+      });
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=Fredoka:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg-deep: #1a0b2e;
+        --bg-light: #2d1b4e;
+        --primary: #8b5cf6;
+      }
+
+      * {
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+      }
+
+      html {
+        height: 100%;
+        overflow: hidden;
+        position: fixed;
+        width: 100%;
+        /* Fix for iOS Safari address bar */
+        height: -webkit-fill-available;
+      }
+
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-deep);
+        color: white;
+        overscroll-behavior: none;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        background-image: linear-gradient(to bottom, #2e1065, #1e1b4b, #0f172a);
+        background-attachment: fixed;
+        height: 100vh;
+        height: calc(var(--vh, 1vh) * 100);
+        overflow: hidden;
+        position: fixed;
+        width: 100%;
+        touch-action: pan-y;
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+
+      #root {
+        height: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        position: relative;
+      }
+      
+      /* Fix for mobile viewport height (accounts for address bar) */
+      @supports (-webkit-touch-callout: none) {
+        #root {
+          min-height: -webkit-fill-available;
+        }
+      }
+      
+      h1, h2, h3, .display-font {
+        font-family: 'Fredoka', sans-serif;
+        letter-spacing: 0.02em;
+        text-shadow: 2px 2px 0px rgba(0,0,0,0.3);
+      }
+
+      /* Hide scrollbar */
+      ::-webkit-scrollbar {
+        display: none;
+      }
+      
+      /* Prevent text selection on tap */
+      .no-select {
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+      }
+
+      /* Input focus improvements */
+      input, textarea, select {
+        font-size: 16px !important; /* Prevents zoom on iOS */
+        -webkit-appearance: none;
+        appearance: none;
+        border-radius: 12px;
+      }
+
+      input:focus, textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+      }
+
+      /* Prevent zoom on number inputs */
+      input[type="number"] {
+        font-size: 16px !important;
+      }
+
+      /* Remove number input spinners */
+      input[type="number"]::-webkit-inner-spin-button,
+      input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      
+      input[type="number"] {
+        -moz-appearance: textfield;
+      }
+
+      /* Scroll input into view when focused */
+      input:focus, textarea:focus {
+        scroll-margin-top: 100px;
+        scroll-margin-bottom: 100px;
+      }
+      
+      /* Claymorphism Cards */
+      .clay-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(16px);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        box-shadow: 
+          inset 2px 2px 4px rgba(255, 255, 255, 0.1),
+          inset -2px -2px 4px rgba(0, 0, 0, 0.2),
+          0 10px 20px rgba(0, 0, 0, 0.2);
+      }
+
+      /* 3D Button */
+      .btn-3d {
+        transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+        border-bottom-width: 4px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .btn-3d:active {
+        border-bottom-width: 0px;
+        transform: translateY(4px);
+      }
+
+      /* Better touch targets for mobile */
+      button, a, [role="button"] {
+        min-height: 44px; /* iOS recommended touch target size */
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* Smooth momentum scrolling */
+      * {
+        -webkit-overflow-scrolling: touch;
+      }
+
+      /* Jelly Animation */
+      @keyframes jelly {
+        0%, 100% { transform: scale(1, 1); }
+        25% { transform: scale(0.9, 1.1); }
+        50% { transform: scale(1.1, 0.9); }
+        75% { transform: scale(0.95, 1.05); }
+      }
+      .jelly-hover:hover {
+        animation: jelly 0.5s;
+      }
+
+      /* Elastic Scroll */
+      .elastic-scroll {
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      /* Confetti */
+      @keyframes confetti-fall {
+        0% { transform: translateY(-100%) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+      }
+      .confetti {
+        position: fixed;
+        width: 12px;
+        height: 12px;
+        border-radius: 4px;
+        animation: confetti-fall 3s linear forwards;
+        z-index: 100;
+        pointer-events: none;
+        box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+      }
+
+      /* Safe area padding for notched devices */
+      .safe-area-top {
+        padding-top: env(safe-area-inset-top);
+      }
+      .safe-area-bottom {
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+
+      /* Hide elements when keyboard is visible (viewport height shrinks) */
+      @media (max-height: 500px) {
+        .hide-on-keyboard {
+          display: none !important;
+        }
+      }
+
+      /* Improve scrolling on iOS */
+      .scroll-container {
+        -webkit-overflow-scrolling: touch;
+        overflow-y: auto;
+      }
+    </style>
+
+<link rel="stylesheet" href="/index.css">
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "framer-motion": "https://esm.sh/framer-motion@^12.26.2",
+    "lucide-react": "https://esm.sh/lucide-react@^0.562.0",
+    "react-router-dom": "https://esm.sh/react-router-dom@^7.12.0"
+  }
+}
+</script>
+  <script type="module" crossorigin src="/assets/index-Crt4MLTj.js"></script>
+</head>
+  <body>
+    <div id="root"></div>
+</body>
+</html>
